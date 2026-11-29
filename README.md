@@ -90,3 +90,12 @@ No hay autenticación en la API: **cualquier persona con la URL y un código pue
 **Fase 1 completada. Web y móvil se añadirán en carpetas `web/` y `mobile/`.**
 
 Datos seed incluidos: 4 productos, 6 productores, 3 puntos de venta, 12 lotes (6 estados y 3 calidades, con un lote vencido y otro con despacho parcial), despachos a 3 puntos de venta, pagos con saldo 0 y saldo pendiente, y eventos coherentes.
+
+## Verificación de la fase
+
+Con el servidor arrancado, las siguientes llamadas deben devolver `400` con mensaje descriptivo (el hook las rechaza aunque se llame directo a la REST API):
+
+- `POST /api/collections/lotes/records` con `codigo` en el body → "El código se genera automáticamente."
+- `PATCH /api/collections/lotes/records/:id` de `anunciado` a `aceptado` → "Transición no permitida".
+- `POST /api/collections/despachos/records` con `cantidad` mayor al stock → "Cantidad insuficiente".
+- `POST /api/collections/pagos/records` con `monto` mayor al saldo → "El monto excede el saldo pendiente".
