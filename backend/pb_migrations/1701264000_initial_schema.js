@@ -13,8 +13,8 @@ migrate((db) => {
     listRule: "",
     viewRule: "",
     createRule: "",
-    updateRule: null,
-    deleteRule: null,
+    updateRule: "",
+    deleteRule: "",
   });
   dao.saveCollection(productores);
 
@@ -30,8 +30,8 @@ migrate((db) => {
     listRule: "",
     viewRule: "",
     createRule: "",
-    updateRule: null,
-    deleteRule: null,
+    updateRule: "",
+    deleteRule: "",
   });
   dao.saveCollection(productos);
 
@@ -46,8 +46,8 @@ migrate((db) => {
     listRule: "",
     viewRule: "",
     createRule: "",
-    updateRule: null,
-    deleteRule: null,
+    updateRule: "",
+    deleteRule: "",
   });
   dao.saveCollection(puntosVenta);
 
