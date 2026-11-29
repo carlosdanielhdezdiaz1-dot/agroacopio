@@ -1,53 +1,92 @@
-# AgroAcopio - Fase 1: Backend (PocketBase)
+# AgroAcopio — Fase 1: Backend (PocketBase)
 
-Este repositorio contiene la implementación del servidor central para el proyecto AgroAcopio.
+Servidor central del proyecto AgroAcopio. Esta fase entrega únicamente el backend; React (`web/`) y Flutter (`mobile/`) se añadirán en fases posteriores.
 
-## Estructura del Proyecto
+## Estructura
 
-- `backend/pb_hooks/`: Contiene la lógica de negocio (validaciones, máquina de estados, FIFO, etc.).
-- `backend/pb_migrations/`: Migraciones para la creación automática de colecciones.
-- `backend/pb_data/`: Directorio de datos (incluido en el repo con datos seed).
-
-## Requisitos Previos
-
-1. Descargar el binario de **PocketBase** (v0.22.0 o superior) para tu sistema operativo desde:
-   [https://pocketbase.io/docs/](https://pocketbase.io/docs/)
-2. Descomprimir el binario en la carpeta `backend/`.
-
-## Ejecución del Servidor
-
-Para iniciar el servidor con las configuraciones y datos incluidos, ejecuta el siguiente comando desde la raíz del proyecto:
-
-```bash
-./backend/pocketbase serve --dir=./backend/pb_data --hooksDir=./backend/pb_hooks --migrationsDir=./backend/pb_migrations
+```
+backend/
+├── pocketbase(.exe)      # binario oficial (no versionado; ver descarga)
+├── pb_hooks/main.pb.js   # toda la lógica de negocio (JS hooks)
+├── pb_migrations/*.js    # colecciones + seed de prueba
+├── pb_data/              # INCLUIDO en git, con datos seed cargados
+└── .gitignore
 ```
 
-Si estás en Windows:
+## Descargar el binario
+
+Versión estable usada: **PocketBase 0.40.6**.
+
+- Linux amd64: `curl -L -o pb.zip https://github.com/pocketbase/pocketbase/releases/download/v0.40.6/pocketbase_0.40.6_linux_amd64.zip && unzip pb.zip -d backend/`
+- Windows: descargar `pocketbase_0.40.6_windows_amd64.zip` y dejar `pocketbase.exe` en `backend/`.
+- macOS: `pocketbase_0.40.6_darwin_arm64.zip` (Apple Silicon) o `darwin_amd64.zip`.
+- Listado completo: https://github.com/pocketbase/pocketbase/releases
+
+Dar permisos de ejecución en Linux/macOS: `chmod +x backend/pocketbase`.
+
+El binario **no se versiona**; descárgalo una vez por máquina.
+
+## Arrancar el servidor
+
+Desde la raíz del repositorio:
+
+```bash
+./backend/pocketbase serve \
+  --dir=./backend/pb_data \
+  --hooksDir=./backend/pb_hooks \
+  --migrationsDir=./backend/pb_migrations
+```
+
+En Windows:
+
 ```powershell
 .\backend\pocketbase.exe serve --dir=.\backend\pb_data --hooksDir=.\backend\pb_hooks --migrationsDir=.\backend\pb_migrations
 ```
 
-## Credenciales de Administrador
+Las migraciones se aplican automáticamente al arrancar. El seed se ejecuta una sola vez: si `productos` está vacío, la migración `1701264001_seed_data.js` inserta todos los datos de prueba (fechas relativas a `new Date()`).
 
-Al ejecutar por primera vez, puedes acceder al panel de administración en `http://127.0.0.1:8090/_/` y crear tu cuenta de administrador inicial. Los datos de prueba ya estarán cargados en las colecciones.
+`pb_data/` se incluye en el repositorio con el seed ya cargado, así que el servidor arranca con datos sin pasos extra. Para regenearlo desde cero: borrar `backend/pb_data/*` y volver a ejecutar `serve`.
 
-## Endpoints Principales
+## Panel de administración
 
-- `GET /api/collections/productos/records`: Catálogo de productos.
-- `GET /api/collections/productores/records`: Listado de productores.
-- `POST /api/collections/lotes/records`: Anunciar un nuevo lote.
-- `PATCH /api/collections/lotes/records/:id`: Actualizar estado de un lote (máquina de estados implementada).
+- URL: `http://127.0.0.1:8090/_/`
+- Al primer arranque, PocketBase muestra un asistente para crear el **superusuario** (email + contraseña de al menos 8 caracteres). Alternativamente:
+  `./backend/pocketbase superuser upsert admin@agroacopio.local <password> --dir=./backend/pb_data`
 
-## Notas de Seguridad y Estado
+Estas credenciales son **solo para debug del panel**; la app no las utiliza.
 
-- **Seguridad**: Por simplicidad en esta fase, las API Rules permiten lectura/creación pública. En una fase posterior se implementará autenticación por roles.
-- **Estado**: Fase 1 completada. El repositorio está preparado para añadir las carpetas `web/` (React) y `mobile/` (Flutter) en el futuro.
+## Endpoints principales
 
-## Datos de Prueba (Seed)
+Base: `http://127.0.0.1:8090/api/collections/<colección>/records`
 
-El servidor carga automáticamente datos de prueba si la base está vacía:
-- 4 Productos con precios y vidas útiles variables.
-- 6 Productores.
-- 3 Puntos de Venta.
-- 12 Lotes en diferentes estados (anunciado, recibido, aceptado, etc.).
-- Despachos y Pagos de ejemplo.
+| Método | Endpoint | Uso |
+|---|---|---|
+| GET | `/api/collections/productos/records` | Catálogo de productos |
+| GET | `/api/collections/productores/records` | Productores |
+| GET | `/api/collections/puntos_venta/records` | Puntos de venta |
+| POST | `/api/collections/lotes/records` | Anunciar lote (el hook genera `LOTE-0001`) |
+| PATCH | `/api/collections/lotes/records/:id` | Transiciones de estado |
+| GET | `/api/collections/eventos/records` | Historial (solo lectura) |
+| POST | `/api/collections/despachos/records` | Despacho con control FIFO y vencimiento |
+| POST | `/api/collections/pagos/records` | Pago validado contra saldo |
+
+Ejemplo de transición completa: `anunciado → recibido` (enviar `peso_bruto`, `peso_recipiente`), `recibido → en_control`, `en_control → aceptado` (enviar `calidad`) o `en_control → rechazado` (enviar `motivo_rechazo`). Los importes, pesos y calidad quedan congelados después.
+
+## Garantías implementadas
+
+- Códigos secuenciales `PROD-0001` / `LOTE-0001`, rechazando códigos enviados por el cliente.
+- Máquina de estados y campos congelados; el hook genera `eventos` en cada cambio de estado.
+- Stock por lote, control FIFO entre lotes del mismo producto y rechazo de lotes vencidos.
+- Pagos limitados al saldo `Σ(peso_neto × precio_kilo de lotes aceptados) − Σ(pagos)`.
+- Borrado prohibido en lotes/despachos/pagos/eventos y restringido en catálogos con registros asociados.
+- API Rules: `eventos` solo lectura; `pagos` y `despachos` sin update/delete.
+
+## Limitación de seguridad
+
+No hay autenticación en la API: **cualquier persona con la URL y un código puede leer o escribir** (incluyendo cambiar estados, despachar y pagar). Las reglas y hooks validan la lógica de negocio, pero no identifican al usuario. La solución real para producción es Auth con roles (productor / acopio / punto de venta / admin) y reglas por rol.
+
+## Estado del repo
+
+**Fase 1 completada. Web y móvil se añadirán en carpetas `web/` y `mobile/`.**
+
+Datos seed incluidos: 4 productos, 6 productores, 3 puntos de venta, 12 lotes (6 estados y 3 calidades, con un lote vencido y otro con despacho parcial), despachos a 3 puntos de venta, pagos con saldo 0 y saldo pendiente, y eventos coherentes.
