@@ -1,14 +1,16 @@
-migrate((db) => {
-  const dao = new Dao(db);
-
-  // 1. PRODUCTORES
+/// <reference path="../pb_data/types.d.ts" />
+migrate((app) => {
   const productores = new Collection({
     name: "productores",
     type: "base",
-    schema: [
-      { name: "codigo", type: "text", unique: true, options: { min: 1 } },
+    fields: [
+      { name: "codigo", type: "text", required: true, min: 1 },
       { name: "nombre", type: "text", required: true },
-      { name: "telefono", type: "text", unique: true, options: { pattern: "^\\d{8}$" } },
+      { name: "telefono", type: "text", required: true, pattern: "^\\d{8}$" },
+    ],
+    indexes: [
+      "CREATE UNIQUE INDEX idx_productores_codigo ON productores (codigo)",
+      "CREATE UNIQUE INDEX idx_productores_telefono ON productores (telefono)",
     ],
     listRule: "",
     viewRule: "",
@@ -16,16 +18,15 @@ migrate((db) => {
     updateRule: "",
     deleteRule: "",
   });
-  dao.saveCollection(productores);
+  app.save(productores);
 
-  // 2. PRODUCTOS
   const productos = new Collection({
     name: "productos",
     type: "base",
-    schema: [
+    fields: [
       { name: "nombre", type: "text", required: true },
-      { name: "precio_kilo", type: "number", required: true, options: { min: 0.01 } },
-      { name: "vida_util_dias", type: "number", required: true, options: { min: 1 } },
+      { name: "precio_kilo", type: "number", required: true, min: 0.01 },
+      { name: "vida_util_dias", type: "number", required: true, min: 1 },
     ],
     listRule: "",
     viewRule: "",
@@ -33,13 +34,12 @@ migrate((db) => {
     updateRule: "",
     deleteRule: "",
   });
-  dao.saveCollection(productos);
+  app.save(productos);
 
-  // 3. PUNTOS DE VENTA
   const puntosVenta = new Collection({
     name: "puntos_venta",
     type: "base",
-    schema: [
+    fields: [
       { name: "nombre", type: "text", required: true },
       { name: "direccion", type: "text" },
     ],
@@ -49,25 +49,28 @@ migrate((db) => {
     updateRule: "",
     deleteRule: "",
   });
-  dao.saveCollection(puntosVenta);
+  app.save(puntosVenta);
 
-  // 4. LOTES
   const lotes = new Collection({
     name: "lotes",
     type: "base",
-    schema: [
-      { name: "codigo", type: "text", unique: true },
-      { name: "productor", type: "relation", required: true, options: { collectionId: productores.id, maxSelect: 1 } },
-      { name: "producto", type: "relation", required: true, options: { collectionId: productos.id, maxSelect: 1 } },
-      { name: "estado", type: "select", required: true, options: { values: ["anunciado", "recibido", "en_control", "aceptado", "rechazado", "cancelado"] } },
-      { name: "cantidad_estimada", type: "number", required: true, options: { min: 0.01 } },
+    fields: [
+      { name: "codigo", type: "text", required: true },
+      { name: "productor", type: "relation", required: true, collectionId: productores.id, maxSelect: 1, cascadeDelete: false },
+      { name: "producto", type: "relation", required: true, collectionId: productos.id, maxSelect: 1, cascadeDelete: false },
+      { name: "estado", type: "select", required: true, values: ["anunciado", "recibido", "en_control", "aceptado", "rechazado", "cancelado"] },
+      { name: "cantidad_estimada", type: "number", required: true, min: 0.01 },
       { name: "fecha_prevista", type: "date", required: true },
       { name: "peso_bruto", type: "number" },
       { name: "peso_recipiente", type: "number" },
-      { name: "calidad", type: "select", options: { values: ["A", "B", "C"] } },
+      { name: "fecha_recepcion", type: "date" },
+      { name: "calidad", type: "select", values: ["A", "B", "C"] },
       { name: "precio_kilo", type: "number" },
       { name: "motivo_rechazo", type: "text" },
-      { name: "fotos", type: "file", options: { maxSelect: 3 } },
+      { name: "fotos", type: "file", maxSelect: 3 },
+    ],
+    indexes: [
+      "CREATE UNIQUE INDEX idx_lotes_codigo ON lotes (codigo)",
     ],
     listRule: "",
     viewRule: "",
@@ -75,16 +78,15 @@ migrate((db) => {
     updateRule: "",
     deleteRule: "",
   });
-  dao.saveCollection(lotes);
+  app.save(lotes);
 
-  // 5. DESPACHOS
   const despachos = new Collection({
     name: "despachos",
     type: "base",
-    schema: [
-      { name: "lote", type: "relation", required: true, options: { collectionId: lotes.id, maxSelect: 1 } },
-      { name: "punto_venta", type: "relation", required: true, options: { collectionId: puntosVenta.id, maxSelect: 1 } },
-      { name: "cantidad", type: "number", required: true, options: { min: 0.01 } },
+    fields: [
+      { name: "lote", type: "relation", required: true, collectionId: lotes.id, maxSelect: 1, cascadeDelete: false },
+      { name: "punto_venta", type: "relation", required: true, collectionId: puntosVenta.id, maxSelect: 1, cascadeDelete: false },
+      { name: "cantidad", type: "number", required: true, min: 0.01 },
       { name: "fecha", type: "date" },
     ],
     listRule: "",
@@ -93,15 +95,14 @@ migrate((db) => {
     updateRule: null,
     deleteRule: null,
   });
-  dao.saveCollection(despachos);
+  app.save(despachos);
 
-  // 6. PAGOS
   const pagos = new Collection({
     name: "pagos",
     type: "base",
-    schema: [
-      { name: "productor", type: "relation", required: true, options: { collectionId: productores.id, maxSelect: 1 } },
-      { name: "monto", type: "number", required: true, options: { min: 0.01 } },
+    fields: [
+      { name: "productor", type: "relation", required: true, collectionId: productores.id, maxSelect: 1, cascadeDelete: false },
+      { name: "monto", type: "number", required: true, min: 0.01 },
       { name: "fecha", type: "date" },
       { name: "nota", type: "text" },
     ],
@@ -111,14 +112,13 @@ migrate((db) => {
     updateRule: null,
     deleteRule: null,
   });
-  dao.saveCollection(pagos);
+  app.save(pagos);
 
-  // 7. EVENTOS
   const eventos = new Collection({
     name: "eventos",
     type: "base",
-    schema: [
-      { name: "lote", type: "relation", required: true, options: { collectionId: lotes.id, maxSelect: 1 } },
+    fields: [
+      { name: "lote", type: "relation", required: true, collectionId: lotes.id, maxSelect: 1, cascadeDelete: false },
       { name: "estado_anterior", type: "text" },
       { name: "estado_nuevo", type: "text" },
       { name: "fecha", type: "date" },
@@ -129,13 +129,11 @@ migrate((db) => {
     updateRule: null,
     deleteRule: null,
   });
-  dao.saveCollection(eventos);
+  app.save(eventos);
 
-}, (db) => {
-  const dao = new Dao(db);
-  const collections = ["eventos", "pagos", "despachos", "lotes", "puntos_venta", "productos", "productores"];
-  for (const name of collections) {
-    const collection = dao.findCollectionByNameOrId(name);
-    if (collection) dao.deleteCollection(collection);
+}, (app) => {
+  for (const name of ["eventos", "pagos", "despachos", "lotes", "puntos_venta", "productos", "productores"]) {
+    const collection = app.findCollectionByNameOrId(name);
+    if (collection) app.delete(collection);
   }
 })
