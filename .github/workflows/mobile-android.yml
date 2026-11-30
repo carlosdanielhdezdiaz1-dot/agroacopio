@@ -37,12 +37,9 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android platforms and NDK
         run: |
-          sdkmanager --install \
+          sdkmanager --sdk_root="${ANDROID_HOME}" --install \
             "platforms;android-34" \
             "platforms;android-36" \
             "build-tools;34.0.0" \
