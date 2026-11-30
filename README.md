@@ -1,6 +1,6 @@
-# AgroAcopio — Fase 1: Backend (PocketBase)
+# AgroAcopio — Backend y panel web
 
-Servidor central del proyecto AgroAcopio. Esta fase entrega únicamente el backend; React (`web/`) y Flutter (`mobile/`) se añadirán en fases posteriores.
+Plataforma del centro de acopio AgroAcopio. El repositorio contiene el backend PocketBase (Fase 1) y el panel web React para el personal del centro (Fase 2). La aplicación Flutter para productores corresponde a una fase posterior.
 
 ## Estructura
 
@@ -55,6 +55,45 @@ Las migraciones se aplican automáticamente al arrancar. El seed se ejecuta una 
 
 Estas credenciales son **solo para debug del panel**; la app no las utiliza.
 
+## Panel web (Fase 2)
+
+Requisitos: Node.js 22 o compatible y npm.
+
+Con PocketBase arrancado en `http://127.0.0.1:8090`, abre otra terminal:
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Abre `http://localhost:5173`. El panel usa `http://127.0.0.1:8090` por defecto. Para cambiar el servidor, define `VITE_PB_URL` en `web/.env.local`, por ejemplo:
+
+```env
+VITE_PB_URL=http://127.0.0.1:8090
+```
+
+Para validar o generar la versión de producción:
+
+```bash
+cd web
+npm run build
+npm run preview
+```
+
+El panel incluye resumen operativo, lotes y transiciones de estado, historial, inventario FIFO, despachos, cuentas y pagos de productores, y mantenimiento de productos y puntos de venta. Las vistas se actualizan mediante suscripciones realtime de PocketBase.
+
+Estructura principal del frontend:
+
+```
+web/
+├── src/api/          # consultas y operaciones PocketBase
+├── src/components/   # layout, UI compartida y componentes de dominio
+├── src/hooks/        # carga de datos, debounce y realtime
+├── src/lib/          # cliente PocketBase, formatos y constantes
+└── src/pages/        # páginas del panel
+```
+
 ## Endpoints principales
 
 Base: `http://127.0.0.1:8090/api/collections/<colección>/records`
@@ -87,7 +126,7 @@ No hay autenticación en la API: **cualquier persona con la URL y un código pue
 
 ## Estado del repo
 
-**Fase 1 completada. Web y móvil se añadirán en carpetas `web/` y `mobile/`.**
+**Fases 1 y 2 completadas:** backend en `backend/` y panel web en `web/`. La aplicación móvil se añadirá en `mobile/`.
 
 Datos seed incluidos: 4 productos, 6 productores, 3 puntos de venta, 12 lotes (6 estados y 3 calidades, con un lote vencido y otro con despacho parcial), despachos a 3 puntos de venta, pagos con saldo 0 y saldo pendiente, y eventos coherentes.
 
