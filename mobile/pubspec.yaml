@@ -39,14 +39,16 @@ dependencies:
   shared_preferences: ^2.5.6
   hive: ^2.2.3
   hive_flutter: ^1.1.0
-  connectivity_plus: ^7.3.2
-  image_picker: ^1.1.2
+  connectivity_plus: ^6.1.5
+  image_picker: 1.1.2
   intl: ^0.20.3
   http: ^1.6.0
 
 dependency_overrides:
-  # 0.8.13+ requires minSdk 24; retain support for the requested Android 23.
-  image_picker_android: 0.8.12+25
+  # Keep Android plugin implementations compatible with compileSdk 34/minSdk 23.
+  flutter_plugin_android_lifecycle: 2.0.20
+  image_picker_android: 0.8.9+1
+  shared_preferences_android: 2.3.4
 
 dev_dependencies:
   flutter_test:
