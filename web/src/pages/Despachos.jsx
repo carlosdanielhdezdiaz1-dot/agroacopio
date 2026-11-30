@@ -13,6 +13,7 @@ import DespachoFormModal from '../components/despachos/DespachoFormModal'
 import { listDespachos } from '../api/despachos'
 import { listPuntosVenta } from '../api/catalogos'
 import { useAsync } from '../hooks/useAsync'
+import { useRealtime } from '../hooks/useRealtime'
 import { formatDate, formatKg } from '../lib/format'
 
 export default function Despachos() {
@@ -30,6 +31,11 @@ export default function Despachos() {
 
   const puntosVentaQuery = useAsync(listPuntosVenta, [])
   const puntosVenta = puntosVentaQuery.data || []
+
+  useRealtime(['despachos', 'lotes', 'puntos_venta'], () => {
+    reload().catch(() => {})
+    puntosVentaQuery.reload().catch(() => {})
+  })
 
   const openModal = () => {
     const next = new URLSearchParams(searchParams)

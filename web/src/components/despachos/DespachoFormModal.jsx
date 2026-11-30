@@ -13,6 +13,7 @@ import {
 } from '../inventario/helpers'
 import { useToast } from '../ui/Toast'
 import { useAsync } from '../../hooks/useAsync'
+import { useRealtime } from '../../hooks/useRealtime'
 import { createDespacho, listTodosLosDespachos } from '../../api/despachos'
 import { listLotesAceptados } from '../../api/lotes'
 import { formatDate, formatKg, getErrorMessage } from '../../lib/format'
@@ -46,6 +47,8 @@ export default function DespachoFormModal({
     [open],
     { immediate: open },
   )
+
+  useRealtime(['lotes', 'despachos', 'productos'], () => reload().catch(() => {}), open)
 
   useEffect(() => {
     if (!open) return

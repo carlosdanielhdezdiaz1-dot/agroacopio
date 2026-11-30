@@ -12,10 +12,12 @@ import PageHeader from '../components/ui/PageHeader'
 import { Table, Td, Th, Tr } from '../components/ui/Table'
 import { useToast } from '../components/ui/Toast'
 import { useAsync } from '../hooks/useAsync'
+import { useRealtime } from '../hooks/useRealtime'
 import { getErrorMessage } from '../lib/format'
 
 export default function PuntosVenta() {
   const puntosQuery = useAsync(listPuntosVenta, [])
+  useRealtime(['puntos_venta', 'despachos'], () => puntosQuery.reload().catch(() => {}))
   const toast = useToast()
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState(null)

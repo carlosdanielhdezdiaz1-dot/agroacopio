@@ -12,6 +12,7 @@ import PageHeader from '../components/ui/PageHeader'
 import Pagination from '../components/ui/Pagination'
 import { Table, Td, Th, Tr } from '../components/ui/Table'
 import { useAsync } from '../hooks/useAsync'
+import { useRealtime } from '../hooks/useRealtime'
 import { formatDate, formatMoney, relationId } from '../lib/format'
 
 const PER_PAGE = 20
@@ -21,6 +22,10 @@ export default function Pagos() {
   const [page, setPage] = useState(1)
   const pagosQuery = useAsync(() => listPagos({ page, perPage: PER_PAGE }), [page])
   const productoresQuery = useAsync(() => listProductores(), [])
+  useRealtime(['pagos', 'lotes', 'productores'], () => {
+    pagosQuery.reload().catch(() => {})
+    productoresQuery.reload().catch(() => {})
+  })
   const modalOpen = searchParams.get('nuevo') === '1'
   const pagos = pagosQuery.data?.items || []
 

@@ -16,6 +16,7 @@ import PageHeader from '../components/ui/PageHeader'
 import StatCard from '../components/ui/StatCard'
 import { Table, Td, Th, Tr } from '../components/ui/Table'
 import { useAsync } from '../hooks/useAsync'
+import { useRealtime } from '../hooks/useRealtime'
 import { ESTADO_META } from '../lib/constants'
 import {
   formatDate,
@@ -106,9 +107,17 @@ export default function ProductorDetalle() {
   )
   const cuenta = cuentaQuery.data
   const reloadAll = useCallback(
-    () => Promise.allSettled([cuentaQuery.reload(), lotesQuery.reload(), pagosQuery.reload()]),
-    [cuentaQuery.reload, lotesQuery.reload, pagosQuery.reload],
+    () =>
+      Promise.allSettled([
+        cuentaQuery.reload(),
+        lotesQuery.reload(),
+        pagosQuery.reload(),
+        eventosQuery.reload(),
+      ]),
+    [cuentaQuery.reload, lotesQuery.reload, pagosQuery.reload, eventosQuery.reload],
   )
+
+  useRealtime(['productores', 'lotes', 'pagos', 'eventos'], reloadAll)
 
   if (cuentaQuery.loading && !cuenta) {
     return (

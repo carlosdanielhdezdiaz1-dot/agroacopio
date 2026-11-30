@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { getCuentas } from '../../api/cuentas'
 import { createPago } from '../../api/pagos'
 import { useAsync } from '../../hooks/useAsync'
+import { useRealtime } from '../../hooks/useRealtime'
 import { formatMoney, getErrorMessage, relationId } from '../../lib/format'
 import Button from '../ui/Button'
 import EmptyState, { LoadingBlock } from '../ui/EmptyState'
@@ -25,6 +26,11 @@ export default function PagoFormModal({
   const toast = useToast()
   const fixedId = fixedProducerId(productorFijo)
   const cuentasQuery = useAsync(() => getCuentas(), [open], { immediate: open })
+  useRealtime(
+    ['productores', 'lotes', 'pagos'],
+    () => cuentasQuery.reload().catch(() => {}),
+    open,
+  )
   const [values, setValues] = useState({ productor: fixedId, monto: '', nota: '' })
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState('')

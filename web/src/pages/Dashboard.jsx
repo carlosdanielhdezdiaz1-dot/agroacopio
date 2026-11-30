@@ -20,6 +20,7 @@ import ErrorState from '../components/ui/ErrorState'
 import PageHeader from '../components/ui/PageHeader'
 import StatCard from '../components/ui/StatCard'
 import { useAsync } from '../hooks/useAsync'
+import { useRealtime } from '../hooks/useRealtime'
 import { ESTADOS, ESTADO_META } from '../lib/constants'
 import {
   formatDate,
@@ -177,6 +178,9 @@ function Actividad({ evento }) {
 
 export default function Dashboard() {
   const resumen = useAsync(() => getResumen(), [])
+  useRealtime(['lotes', 'despachos', 'pagos', 'eventos', 'productos', 'productores'], () => {
+    resumen.reload().catch(() => {})
+  })
   const data = resumen.data
   const cuentas = data?.cuentas || []
   const cuentasConSaldo = cuentas.filter((cuenta) => Number(cuenta.saldo) > 0)

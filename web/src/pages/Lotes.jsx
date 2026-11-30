@@ -14,6 +14,7 @@ import EstadoBadge from '../components/lotes/EstadoBadge'
 import LoteFormModal from '../components/lotes/LoteFormModal'
 import { useAsync } from '../hooks/useAsync'
 import { useDebounce } from '../hooks/useDebounce'
+import { useRealtime } from '../hooks/useRealtime'
 import { listLotes } from '../api/lotes'
 import { listProductores, listProductos } from '../api/catalogos'
 import { ESTADOS } from '../lib/constants'
@@ -42,6 +43,12 @@ export default function Lotes() {
     () => listLotes({ page, perPage: PER_PAGE, estado, producto, productor, search: debouncedQ }),
     [page, estado, producto, productor, debouncedQ],
   )
+
+  useRealtime(['lotes', 'productores', 'productos'], () => {
+    lotes.reload().catch(() => {})
+    productores.reload().catch(() => {})
+    productos.reload().catch(() => {})
+  })
 
   useEffect(() => {
     if ((searchParams.get('q') || '') === debouncedQ) return

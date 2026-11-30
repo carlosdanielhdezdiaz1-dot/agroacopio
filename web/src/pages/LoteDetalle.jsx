@@ -15,6 +15,7 @@ import AccionRecibirModal from '../components/lotes/AccionRecibirModal'
 import AccionAceptarModal from '../components/lotes/AccionAceptarModal'
 import AccionRechazarModal from '../components/lotes/AccionRechazarModal'
 import { useAsync } from '../hooks/useAsync'
+import { useRealtime } from '../hooks/useRealtime'
 import { cancelarLote, getLote, pasarAControl } from '../api/lotes'
 import { listEventosByLote } from '../api/eventos'
 import { listDespachos } from '../api/despachos'
@@ -109,6 +110,8 @@ export default function LoteDetalle() {
   const reloadAll = useCallback(async () => {
     await Promise.allSettled([reloadLote(), reloadEventos(), reloadDespachos()])
   }, [reloadLote, reloadEventos, reloadDespachos])
+
+  useRealtime(['lotes', 'eventos', 'despachos', 'productos'], reloadAll)
 
   const runConfirm = async (action, message) => {
     setConfirmLoading(true)

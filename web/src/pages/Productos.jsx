@@ -13,10 +13,12 @@ import PageHeader from '../components/ui/PageHeader'
 import { Table, Td, Th, Tr } from '../components/ui/Table'
 import { useToast } from '../components/ui/Toast'
 import { useAsync } from '../hooks/useAsync'
+import { useRealtime } from '../hooks/useRealtime'
 import { formatMoney, getErrorMessage } from '../lib/format'
 
 export default function Productos() {
   const productosQuery = useAsync(listProductos, [])
+  useRealtime(['productos', 'lotes'], () => productosQuery.reload().catch(() => {}))
   const toast = useToast()
   const [search, setSearch] = useState('')
   const [formOpen, setFormOpen] = useState(false)

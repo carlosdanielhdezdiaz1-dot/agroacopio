@@ -12,10 +12,12 @@ import PageHeader from '../components/ui/PageHeader'
 import StatCard from '../components/ui/StatCard'
 import { Table, Td, Th, Tr } from '../components/ui/Table'
 import { useAsync } from '../hooks/useAsync'
+import { useRealtime } from '../hooks/useRealtime'
 import { formatKg, formatMoney } from '../lib/format'
 
 export default function Productores() {
   const cuentasQuery = useAsync(() => getCuentas(), [])
+  useRealtime(['productores', 'lotes', 'pagos'], () => cuentasQuery.reload().catch(() => {}))
   const [search, setSearch] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const cuentas = cuentasQuery.data || []

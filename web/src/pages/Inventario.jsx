@@ -16,6 +16,7 @@ import {
 import { listLotesAceptados } from '../api/lotes'
 import { listTodosLosDespachos } from '../api/despachos'
 import { useAsync } from '../hooks/useAsync'
+import { useRealtime } from '../hooks/useRealtime'
 import { DIAS_POR_VENCER } from '../lib/constants'
 import { formatKg, formatNumber, relationId } from '../lib/format'
 
@@ -24,6 +25,8 @@ export default function Inventario() {
     const [lotes, despachos] = await Promise.all([listLotesAceptados(), listTodosLosDespachos()])
     return { lotes, despachos }
   }, [])
+
+  useRealtime(['lotes', 'despachos', 'productos'], () => reload().catch(() => {}))
 
   const inventario = useMemo(() => {
     if (!data) return null
