@@ -47,7 +47,8 @@ dependencies:
 dependency_overrides:
   # Keep Android plugin implementations compatible with compileSdk 34/minSdk 23.
   flutter_plugin_android_lifecycle: 2.0.20
-  image_picker_android: 0.8.9+1
+  image_picker_android: 0.8.12+21
+  path_provider_android: 2.2.14
   shared_preferences_android: 2.3.4
 
 dev_dependencies:
