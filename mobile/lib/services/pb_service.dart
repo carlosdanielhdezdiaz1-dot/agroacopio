@@ -34,10 +34,15 @@ class PbService {
   static final PbService instance = PbService._();
 
   Future<Productor> productorPorCodigo(String codigo) async {
-    final record = await pb.collection('productores').getFirstListItem(
-          'codigo = "${_escapeFilter(codigo)}"',
-        );
-    return Productor.fromMap(record.toJson());
+    try {
+      final record = await pb.collection('productores').getFirstListItem(
+            'codigo = "${_escapeFilter(codigo)}"',
+          );
+      return Productor.fromMap(record.toJson());
+    } on ClientException catch (exception) {
+      if (exception.statusCode == 404) throw StateError('Código no encontrado.');
+      rethrow;
+    }
   }
 
   Future<List<Lote>> lotesProductor(String productorId) async {
@@ -114,6 +119,5 @@ class PbService {
   static String _escapeFilter(String value) =>
       value.replaceAll(r'\', r'\\').replaceAll('"', r'\"');
 
-  static String _pocketBaseDate(DateTime date) =>
-      '${date.toIso8601String().substring(0, 19)}.000Z';
+  static String _pocketBaseDate(DateTime date) => date.toUtc().toIso8601String();
 }
