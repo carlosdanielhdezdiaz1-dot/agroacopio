@@ -94,6 +94,46 @@ web/
 └── src/pages/        # páginas del panel
 ```
 
+## Fase 3 — App móvil (Flutter)
+
+Versión usada: **Flutter 3.44.9 · Dart 3.12.2**. Requisitos: Flutter estable, Android SDK, Java 17 y un emulador Android o dispositivo físico.
+
+```bash
+cd mobile
+flutter pub get
+flutter run --dart-define=PB_URL=http://10.0.2.2:8090
+```
+
+`10.0.2.2` permite que el emulador Android alcance el host donde se ejecuta PocketBase. En un teléfono físico, usa la IP LAN del equipo que ejecuta el backend y asegúrate de que ambos estén en la misma red:
+
+```bash
+flutter run --dart-define=PB_URL=http://192.168.x.x:8090
+```
+
+La URL también puede cambiarse al compilar. El APK release se genera con:
+
+```bash
+flutter build apk --release --dart-define=PB_URL=http://10.0.2.2:8090
+```
+
+Salida: `mobile/build/app/outputs/flutter-apk/app-release.apk`. El workflow `.github/workflows/mobile-android.yml` ejecuta `flutter analyze`, `flutter test` y crea este APK; el resultado queda disponible como artefacto de GitHub Actions. Se puede definir la variable de repositorio `PB_URL` para personalizar el valor usado por el workflow.
+
+El `applicationId` Android es **`com.agroacopio.mobile`**. La aplicación permite entrar con el código de productor, consultar y filtrar lotes, ver el historial y los resultados de control, anunciar entregas con hasta tres fotos, cancelar anuncios, revisar la cuenta y consultar precios y factores de calidad. La última información de lotes, cuenta y precios se conserva localmente para consulta sin conexión; los cambios requieren conexión.
+
+Estructura principal de `mobile/lib/`:
+
+```
+lib/
+├── main.dart, config.dart, theme.dart
+├── models/       # productor, producto, lote, evento, pago y despacho
+├── services/     # PocketBase, código local, Hive y conectividad
+├── providers/    # sesión, lotes, cuenta y precios
+├── screens/      # login, navegación, lotes, detalle, anuncio, cuenta y precios
+└── widgets/      # estado, offline, timeline, métricas y estados vacíos
+```
+
+`usesCleartextTraffic="true"` está habilitado únicamente para desarrollo/prueba con HTTP local. En producción, configura HTTPS y desactiva el tráfico sin cifrar. La API no tiene autenticación: el código de productor es una barrera mínima; para producción hacen falta autenticación y roles.
+
 ## Endpoints principales
 
 Base: `http://127.0.0.1:8090/api/collections/<colección>/records`
@@ -126,7 +166,7 @@ No hay autenticación en la API: **cualquier persona con la URL y un código pue
 
 ## Estado del repo
 
-**Fases 1 y 2 completadas:** backend en `backend/` y panel web en `web/`. La aplicación móvil se añadirá en `mobile/`.
+**Fases 1, 2 y 3 completadas:** backend en `backend/`, panel web en `web/` y app Android en `mobile/`.
 
 Datos seed incluidos: 4 productos, 6 productores, 3 puntos de venta, 12 lotes (6 estados y 3 calidades, con un lote vencido y otro con despacho parcial), despachos a 3 puntos de venta, pagos con saldo 0 y saldo pendiente, y eventos coherentes.
 
